@@ -1,5 +1,5 @@
 // The type-scale maths moved to the engine's base layer
-// (Vk_Canvas_Lb_LAW/core/layout/type_scale.cc) so App_shell depends on base
+// (Vk_Canvas_Lb_LAW/layout/type_scale.cc) so App_shell depends on base
 // headers only and no longer needs a build-generated legibility header.
 //
 // This translation unit remains in APP_SHELL_SOURCES deliberately: it keeps

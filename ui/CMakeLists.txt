@@ -43,14 +43,7 @@ target_include_directories(vk_canvas_ui PUBLIC
 
 vce_canvas_module_settings(vk_canvas_ui)
 
-# The demo is a consumer of the toolkit, not part of it. It builds for the
-# tests and on explicit request; a normal app target does not compile it.
-option(VCE_BUILD_UI_DEMO "Build the vk_canvas_ui_demo settings-screen example" OFF)
-if(BUILD_TESTING OR VCE_BUILD_UI_DEMO)
-    add_library(vk_canvas_ui_demo STATIC demo/settings_screen.cc)
-    target_link_libraries(vk_canvas_ui_demo PUBLIC vk_canvas_ui)
-    vce_canvas_module_settings(vk_canvas_ui_demo)
-endif()
+# The settings-screen demo (a consumer of the toolkit, not part of it) lives in test_VkCanvasLbLaw/examples/ui/demo.
 
 # ui draws shapes through Canvas (draw) and text through TextCanvas (text), so it
 # links vk_canvas_text; the widget toolkit is what pulls the font libraries in.

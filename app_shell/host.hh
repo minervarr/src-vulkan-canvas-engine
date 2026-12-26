@@ -21,7 +21,7 @@ struct _JavaVM;
 using JavaVM = _JavaVM;
 #endif
 
-// vk_canvas platform seams (framework/vk_canvas/core/platform.hh) — already
+// vk_canvas platform seams (gpu/platform.hh) — already
 // portable base classes, so Host doesn't need to re-abstract rendering at
 // all, only window/monitor/input/message-pump concerns.
 struct SurfaceProvider;
@@ -410,7 +410,7 @@ protected:
     // running on the pump thread, or has just been woken).
     void markFrameWanted() { frameRequested_.store(true, std::memory_order_release); }
     // Wake a pump() blocked with no timeout. Thread-safe. This is the
-    // FrameWaker seam's job (core/gpu/platform.hh): Wayland writes its eventfd,
+    // FrameWaker seam's job (gpu/platform.hh): Wayland writes its eventfd,
     // Android its looper eventfd, Win32 posts a null message.
     virtual void wakeLoop() {}
 

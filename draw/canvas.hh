@@ -27,7 +27,7 @@ struct ImageTone {
 };
 
 // Canvas draws shapes, images, clip and rotation. It knows nothing about fonts:
-// text lives in vk_canvas_text (TextCanvas, core/text/text_canvas.hh), which
+// text lives in vk_canvas_text (TextCanvas, text/text_canvas.hh), which
 // emits into the same record and quad streams through the emitter seam below.
 // See CLAUDE.md "Choosing a text path".
 class Canvas {

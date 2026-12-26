@@ -2,7 +2,7 @@
 #include "type_scale.hh"   // vk_canvas base: UiMetrics, computeUiMetrics()
 
 // The type scale now lives in the engine's base layer
-// (core/layout/type_scale.hh). It used to be here and depended on a
+// (layout/type_scale.hh). It used to be here and depended on a
 // build-generated `ui_min_text_size.gen.h`; the app now passes its font-derived
 // legibility floor to computeUiMetrics(shortSide, minReadablePx). App_shell
 // therefore builds without any generated header, and this file keeps only the

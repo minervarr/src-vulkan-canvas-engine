@@ -1,5 +1,5 @@
 # Compares composite_frag.slang's push-constant block against its C++ mirror,
-# CompositePush in core/renderer.cc, and fails the build when they disagree.
+# CompositePush in gpu/renderer.cc, and fails the build when they disagree.
 #
 # This exists because they disagreed once and nothing noticed. Two branches
 # each appended fields to the same block; when they were reconciled the C++

@@ -1,28 +1,22 @@
 # ── app_shell ────────────────────────────────────────────────────────────────
 #
-# The application shell: the Host/AppView seam, its three real implementations,
-# and the small pure-logic modules every app built on it needs (where files
-# live, one type scale, which way round the window is).
+# The application shell: the Host/AppView seam and the small pure-logic modules every app built on it
+# needs (where files live, one type scale, which way round the window is).
 #
-# Two kinds of target, and the split is deliberate:
+#   app_shell            portable, links NOTHING. Pure logic plus headers.
 #
-#   app_shell            — portable, links NOTHING. Pure logic plus headers.
-#   app_shell_win32      — one platform's Host each. These link that platform's
-#   app_shell_wayland      vk_canvas backend and its system libraries.
-#   app_shell_android
-#
-# A consumer links `app_shell` plus exactly one of the others. The tests below
-# link neither: they compile the pure sources directly, which is the property
-# that keeps them honest.
+# The per-platform Host implementations (app_shell_wayland, app_shell_win32, app_shell_android) are glue,
+# NOT part of this repository: recipes in doc_VkCanvasLbLaw/recipes, working copies in
+# test_VkCanvasLbLaw/glue/<platform> and in each application's platform repository. A consumer links
+# `app_shell` plus exactly one of them. The tests (test_VkCanvasLbLaw) compile the pure sources directly,
+# which is the property that keeps them honest.
 
 cmake_minimum_required(VERSION 3.22)
 
 set(APP_SHELL_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE INTERNAL "app_shell source root")
-# Default to the enclosing Vk_Canvas checkout. A consumer may still override
-# this before add_subdirectory(); the enclosing tree is the normal case now
-# that app_shell is part of the framework rather than a sibling repository.
+# Default to the enclosing src_VkCanvasLbLaw checkout. A consumer may still override this before add_subdirectory().
 set(VK_CANVAS_DIR ${CMAKE_CURRENT_LIST_DIR}/.. CACHE PATH
-    "Vk_Canvas source root; app_shell needs its core headers and one backend")
+    "src_VkCanvasLbLaw source root; app_shell needs its module headers")
 
 # The min-text-size generator remains available for apps that want to measure
 # their own fonts (cmake/AppShellMinTextSize.cmake), but app_shell itself no
@@ -50,18 +44,18 @@ endif()
 add_library(app_shell STATIC ${APP_SHELL_SOURCES})
 
 # app_shell links no engine target, so it carries the include paths itself: the
-# five module directories (core/gpu holds platform.hh and the AssetReader seam,
+# five module directories (gpu/ holds platform.hh and the AssetReader seam,
 # asset_io.hh). It needs nothing from any other repository.
 target_include_directories(app_shell PUBLIC
     ${APP_SHELL_DIR}
-    ${VK_CANVAS_DIR}/core/base
-    ${VK_CANVAS_DIR}/core/color
-    ${VK_CANVAS_DIR}/core/geom
-    ${VK_CANVAS_DIR}/core/paint
-    ${VK_CANVAS_DIR}/core/input
-    ${VK_CANVAS_DIR}/core/layout
-    ${VK_CANVAS_DIR}/core/draw
-    ${VK_CANVAS_DIR}/core/gpu)
+    ${VK_CANVAS_DIR}/base
+    ${VK_CANVAS_DIR}/color
+    ${VK_CANVAS_DIR}/geom
+    ${VK_CANVAS_DIR}/paint
+    ${VK_CANVAS_DIR}/input
+    ${VK_CANVAS_DIR}/layout
+    ${VK_CANVAS_DIR}/draw
+    ${VK_CANVAS_DIR}/gpu)
 
 target_compile_features(app_shell PUBLIC cxx_std_17)
 
@@ -111,67 +105,7 @@ if(APP_SHELL_STATE_HOME)
         APP_SHELL_STATE_HOME="${APP_SHELL_STATE_HOME}")
 endif()
 
-# ── The three hosts ──────────────────────────────────────────────────────────
-#
-# Each is guarded on the platform AND on its vk_canvas backend actually being
-# present, so a build tree that only configured one of them defines only that
-# one — the same shape audio_engine uses for ae_alsa/ae_jack.
-if(WIN32)
-    add_library(app_shell_win32 STATIC os/win32_host.cc)
-    target_link_libraries(app_shell_win32 PUBLIC app_shell)
-    target_include_directories(app_shell_win32 PUBLIC ${VK_CANVAS_DIR}/platform/windows)
-    # ole32/shell32: the folder picker (IFileOpenDialog) and ShellExecuteW.
-    target_link_libraries(app_shell_win32 PUBLIC dbghelp winmm ole32 shell32)
-elseif(ANDROID)
-    # native_app_glue ships inside the NDK, so only the consumer knows where it
-    # is. It must be set before this file is read.
-    if(NOT APP_SHELL_NATIVE_APP_GLUE_DIR)
-        message(FATAL_ERROR
-            "app_shell on Android needs APP_SHELL_NATIVE_APP_GLUE_DIR "
-            "(the NDK's sources/android/native_app_glue)")
-    endif()
-    # activity_bridge.cc is the C++ end of
-    # platform/android/java/io/nava/appshell/AppShellActivity.java. The Java
-    # half is NOT compiled here — it is Gradle's — so a consumer must add that
-    # directory to its own sourceSets:
-    #
-    #   sourceSets.main.java.srcDirs += '<app_shell>/platform/android/java'
-    #
-    # Without it the JNI method lookups simply fail and every service this
-    # file offers becomes a no-op, which is a quiet degradation rather than a
-    # crash — see the exception handling in activity_bridge.cc.
-    add_library(app_shell_android STATIC
-        os/activity_bridge.cc
-        os/android_host.cc
-        os/app_paths_android.cc
-        os/launch_intent.cc
-        os/safe_area.cc
-        os/storage_permission.cc)
-    target_link_libraries(app_shell_android PUBLIC app_shell android log)
-    target_include_directories(app_shell_android PUBLIC
-        ${APP_SHELL_DIR}/os
-        ${APP_SHELL_NATIVE_APP_GLUE_DIR}
-        ${VK_CANVAS_DIR}/platform/android)
-else()
-    add_library(app_shell_wayland STATIC os/wayland_host.cc)
-    target_link_libraries(app_shell_wayland PUBLIC app_shell)
-    target_include_directories(app_shell_wayland PUBLIC ${VK_CANVAS_DIR}/platform/linux)
-endif()
-
-# ── Reference sample for the on-demand frame contract ────────────────────────
-#
-# os/idle_sample.cc is a complete Wayland app (Host + FrameScheduler + Renderer)
-# used to measure idle cost; docs/PERFORMANCE.md "Render on demand". It needs the
-# engine, so it exists only where the dev superbuild defined those targets. It
-# sits beside <build>/assets so FileAssetReader finds the shaders.
-if(TARGET app_shell_wayland AND TARGET vk_canvas_wayland AND TARGET vk_canvas_engine)
-    add_executable(idle_sample os/idle_sample.cc)
-    target_link_libraries(idle_sample PRIVATE app_shell app_shell_wayland
-        vk_canvas_wayland vk_canvas_engine)
-    set_target_properties(idle_sample PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    if(TARGET compile_canvas_shaders)
-        add_dependencies(idle_sample compile_canvas_shaders compile_canvas_compute_shaders)
-    endif()
-endif()
-
+# The three Host implementations (Wayland, Win32, Android), the Android Java half and the idle sample are glue:
+# see test_VkCanvasLbLaw/glue/{linux,windows,android} and doc_VkCanvasLbLaw/recipes. os/file_byte_reader.hh (the
+# desktop AssetReader over the filesystem) stays here: it is portable (an #ifdef _WIN32 path conversion).
 # The four CPU-only tests live in the sibling repository test_VkCanvasLbLaw (tests/app_shell).

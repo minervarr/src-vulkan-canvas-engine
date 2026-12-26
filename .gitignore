@@ -6,14 +6,6 @@ cmake-build-*/
 .clangd
 compile_commands.json
 
-# Gradle / Android Studio
-.gradle/
-.idea/
-*.iml
-local.properties
-**/.cxx/
-**/.externalNativeBuild/
-
 # Compiled artifacts (shaders are compiled by the build)
 *.spv
 *.so
