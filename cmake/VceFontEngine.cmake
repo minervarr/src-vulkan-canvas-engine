@@ -40,7 +40,7 @@ function(vce_require_font_engine)
             "vk_canvas text needs the font engine, but FONT_ENGINE_DIR='${FONT_ENGINE_DIR}' "
             "has no CMakeLists.txt (a src_VulkanFontEngine checkout has it at its root).\n"
             "  Clone it:  git clone https://github.com/minervarr/src_VulkanFontEngine <dir>\n"
-            "  then pass  -DFONT_ENGINE_DIR=<dir>  (or clone it beside src_VkCanvasLbLaw, the default),\n"
+            "  then pass  -DFONT_ENGINE_DIR=<dir>  (or clone it beside src_VulkanCanvas, the default),\n"
             "  or configure shapes-only with -DVCE_WITH_TEXT=OFF.\n"
             "  (An old checkout that still has core/CMakeLists.txt is not supported: update it.)")
     endif()

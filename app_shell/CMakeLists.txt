@@ -6,17 +6,17 @@
 #   app_shell            portable, links NOTHING. Pure logic plus headers.
 #
 # The per-platform Host implementations (app_shell_wayland, app_shell_win32, app_shell_android) are glue,
-# NOT part of this repository: recipes in doc_VkCanvasLbLaw/recipes, working copies in
-# test_VkCanvasLbLaw/glue/<platform> and in each application's platform repository. A consumer links
-# `app_shell` plus exactly one of them. The tests (test_VkCanvasLbLaw) compile the pure sources directly,
+# NOT part of this repository: recipes in doc_VulkanCanvas/recipes, working copies in
+# test_VulkanCanvas/glue/<platform> and in each application's platform repository. A consumer links
+# `app_shell` plus exactly one of them. The tests (test_VulkanCanvas) compile the pure sources directly,
 # which is the property that keeps them honest.
 
 cmake_minimum_required(VERSION 3.22)
 
 set(APP_SHELL_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE INTERNAL "app_shell source root")
-# Default to the enclosing src_VkCanvasLbLaw checkout. A consumer may still override this before add_subdirectory().
+# Default to the enclosing src_VulkanCanvas checkout. A consumer may still override this before add_subdirectory().
 set(VK_CANVAS_DIR ${CMAKE_CURRENT_LIST_DIR}/.. CACHE PATH
-    "src_VkCanvasLbLaw source root; app_shell needs its module headers")
+    "src_VulkanCanvas source root; app_shell needs its module headers")
 
 # The min-text-size generator remains available for apps that want to measure
 # their own fonts (cmake/AppShellMinTextSize.cmake), but app_shell itself no
@@ -106,6 +106,6 @@ if(APP_SHELL_STATE_HOME)
 endif()
 
 # The three Host implementations (Wayland, Win32, Android), the Android Java half and the idle sample are glue:
-# see test_VkCanvasLbLaw/glue/{linux,windows,android} and doc_VkCanvasLbLaw/recipes. os/file_byte_reader.hh (the
+# see test_VulkanCanvas/glue/{linux,windows,android} and doc_VulkanCanvas/recipes. os/file_byte_reader.hh (the
 # desktop AssetReader over the filesystem) stays here: it is portable (an #ifdef _WIN32 path conversion).
-# The four CPU-only tests live in the sibling repository test_VkCanvasLbLaw (tests/app_shell).
+# The four CPU-only tests live in the sibling repository test_VulkanCanvas (tests/app_shell).

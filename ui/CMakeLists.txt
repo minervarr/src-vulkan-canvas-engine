@@ -43,7 +43,7 @@ target_include_directories(vk_canvas_ui PUBLIC
 
 vce_canvas_module_settings(vk_canvas_ui)
 
-# The settings-screen demo (a consumer of the toolkit, not part of it) lives in test_VkCanvasLbLaw/examples/ui/demo.
+# The settings-screen demo (a consumer of the toolkit, not part of it) lives in test_VulkanCanvas/examples/ui/demo.
 
 # ui draws shapes through Canvas (draw) and text through TextCanvas (text), so it
 # links vk_canvas_text; the widget toolkit is what pulls the font libraries in.
@@ -57,4 +57,4 @@ target_link_libraries(vk_canvas_ui PUBLIC
     vk_canvas_base
 )
 
-# The widget tests live in the sibling repository test_VkCanvasLbLaw (tests/ui).
+# The widget tests live in the sibling repository test_VulkanCanvas (tests/ui).

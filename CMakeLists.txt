@@ -1,12 +1,12 @@
-# src_VkCanvasLbLaw: the Vulkan canvas/UI engine library (vk_canvas), its Slang shaders and the portable
+# src_VulkanCanvas: the Vulkan canvas/UI engine library (vk_canvas), its Slang shaders and the portable
 # app_shell. Per-platform window/input/surface code (Wayland, Win32, Android) is NOT here: it is glue,
-# written as recipes in doc_VkCanvasLbLaw/recipes and kept as working copies in test_VkCanvasLbLaw/glue and in
-# each application's platform repository. Tests, probes, benchmarks and tools: test_VkCanvasLbLaw.
+# written as recipes in doc_VulkanCanvas/recipes and kept as working copies in test_VulkanCanvas/glue and in
+# each application's platform repository. Tests, probes, benchmarks and tools: test_VulkanCanvas.
 #
-#   standalone:  cmake -S src_VkCanvasLbLaw -B build   (compiles the shaders if slangc is installed)
-#   tests:       cmake -S ../test_VkCanvasLbLaw -B build && cmake --build build && ctest --test-dir build
-#   embedding:   add_subdirectory(<src_VkCanvasLbLaw> <bindir>)            # vk_canvas_engine, vk_canvas_text, vk_canvas_ui, ...
-#                add_subdirectory(<src_VkCanvasLbLaw>/app_shell <bindir>)  # app_shell (portable Host seam)
+#   standalone:  cmake -S src_VulkanCanvas -B build   (compiles the shaders if slangc is installed)
+#   tests:       cmake -S ../test_VulkanCanvas -B build && cmake --build build && ctest --test-dir build
+#   embedding:   add_subdirectory(<src_VulkanCanvas> <bindir>)            # vk_canvas_engine, vk_canvas_text, vk_canvas_ui, ...
+#                add_subdirectory(<src_VulkanCanvas>/app_shell <bindir>)  # app_shell (portable Host seam)
 #                then add the platform glue of the application (see ESSENCE.tex).
 #
 # Text needs the font engine src_VulkanFontEngine (variable FONT_ENGINE_DIR); pass -DVCE_WITH_TEXT=OFF for shapes only.
@@ -21,7 +21,7 @@ endif()
 # Shaders are compiled by the top-level project only; a consumer embedding this repository compiles them itself
 # (cmake/VceShaders.cmake) into its own assets folder.
 option(VCE_BUILD_SHADERS "Compile the canvas Slang shaders to SPIR-V (needs slangc)" ${_vce_top_level})
-set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH "Source root of this repository (src_VkCanvasLbLaw)")
+set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH "Source root of this repository (src_VulkanCanvas)")
 
 # Platform-agnostic canvas/text engine. The physical module directories are the
 # dependency boundary: base (values, input, layout), draw (canvas and the
@@ -311,7 +311,7 @@ endfunction()
 cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL _vce_warn_core_umbrella ${CMAKE_SOURCE_DIR})
 
 # The tests, probes, benchmarks and tools are in the sibling repository
-# test_VkCanvasLbLaw (it builds this tree and registers every ctest test).
+# test_VulkanCanvas (it builds this tree and registers every ctest test).
 
 # ── Shaders (top-level / opt-in) ─────────────────────────────────────────────
 if(VCE_BUILD_SHADERS)

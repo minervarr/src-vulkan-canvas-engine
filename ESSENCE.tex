@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
 \newcommand{\code}[1]{\texttt{#1}}
-\title{ESSENCE of \code{src\_VkCanvasLbLaw}}\author{2026-12-26}\date{}
+\title{ESSENCE of \code{src\_VulkanCanvas}}\author{2026-12-26}\date{}
 \begin{document}\maketitle
 
 \section{What the essential code is and does}
@@ -20,31 +20,31 @@ The Vulkan canvas and UI engine (CMake project \code{vk\_canvas}) that every gra
 
 \section{What is deliberately NOT inside, and why}
 \begin{itemize}[nosep]
-\item \textbf{Per-platform back-ends} (Wayland window/input/surface, Win32 window/input/surface, Android native activity, JNI and Java, and the three \code{app\_shell} Host implementations): this is boilerplate that does nothing by itself and is different on every operating system. Per the philosophy, library glue is documentation: complete recipes in \code{doc\_VkCanvasLbLaw/recipes/} (\code{RECIPE\_LINUX\_WAYLAND.tex}, \code{RECIPE\_WINDOWS\_WIN32.tex}, \code{RECIPE\_ANDROID.tex}), a runnable working copy in \code{test\_VkCanvasLbLaw/glue/\{linux,windows,android\}}, and a copy in the platform repository of every application. The old repositories \code{src\_linux\_VkCanvasLbLaw}, \code{src\_windows\_VkCanvasLbLaw}, \code{src\_android\_VkCanvasLbLaw} are no longer submodules of this repo and are delete candidates.
-\item Tests, probes, benchmarks, fuzzers, size probes, the headless \code{capture} runner and the settings-screen UI demo: \code{test\_VkCanvasLbLaw} (\code{capture/}, \code{examples/ui/demo}, \code{tools/}, \code{tests/}).
+\item \textbf{Per-platform back-ends} (Wayland window/input/surface, Win32 window/input/surface, Android native activity, JNI and Java, and the three \code{app\_shell} Host implementations): this is boilerplate that does nothing by itself and is different on every operating system. Per the philosophy, library glue is documentation: complete recipes in \code{doc\_VulkanCanvas/recipes/} (\code{RECIPE\_LINUX\_WAYLAND.tex}, \code{RECIPE\_WINDOWS\_WIN32.tex}, \code{RECIPE\_ANDROID.tex}), a runnable working copy in \code{test\_VulkanCanvas/glue/\{linux,windows,android\}}, and a copy in the platform repository of every application. The old repositories \code{src\_linux\_VkCanvasLbLaw}, \code{src\_windows\_VkCanvasLbLaw}, \code{src\_android\_VkCanvasLbLaw} are no longer submodules of this repo and are delete candidates.
+\item Tests, probes, benchmarks, fuzzers, size probes, the headless \code{capture} runner and the settings-screen UI demo: \code{test\_VulkanCanvas} (\code{capture/}, \code{examples/ui/demo}, \code{tools/}, \code{tests/}).
 \item The min-text-size generator: it needs FreeType and runs on the build machine; it lives in \code{test\_VulkanFontEngine/tools/min\_text\_size}. \code{app\_shell} itself does not include its header (the floor is a value passed to \code{computeUiMetrics}).
-\item The font engine and the GPU compute library are separate repositories (below); documentation and Lean proofs are in \code{doc\_VkCanvasLbLaw}; build scripts, packaging, icons and Gradle files belong to the platform repositories of the applications.
+\item The font engine and the GPU compute library are separate repositories (below); documentation and Lean proofs are in \code{doc\_VulkanCanvas}; build scripts, packaging, icons and Gradle files belong to the platform repositories of the applications.
 \end{itemize}
 
 \section{What every platform repository must provide}
-Entry point (\code{main}, \code{WinMain} or \code{android\_main}); the implementation of the three seams of \code{gpu/platform.hh} (instance extensions and surface creation, drawable extent, asset reader, frame waker); translation of native events into \code{input/input.hh} events (key codes in \code{input/keys.hh}); for applications built on \code{app\_shell}, one \code{Host} implementation (window options, pump, timers, cross-thread events, clipboard, cursor, fullscreen, \code{openUrl}); the build and packaging scripts; compilation of the shaders into the application's assets (\code{vce\_compile\_slang} from \code{cmake/VceShaders.cmake}); on Android the \code{AppShellActivity.java} half and the Gradle project. The step-by-step recipes with the exact calls and order are in \code{doc\_VkCanvasLbLaw/recipes}.
+Entry point (\code{main}, \code{WinMain} or \code{android\_main}); the implementation of the three seams of \code{gpu/platform.hh} (instance extensions and surface creation, drawable extent, asset reader, frame waker); translation of native events into \code{input/input.hh} events (key codes in \code{input/keys.hh}); for applications built on \code{app\_shell}, one \code{Host} implementation (window options, pump, timers, cross-thread events, clipboard, cursor, fullscreen, \code{openUrl}); the build and packaging scripts; compilation of the shaders into the application's assets (\code{vce\_compile\_slang} from \code{cmake/VceShaders.cmake}); on Android the \code{AppShellActivity.java} half and the Gradle project. The step-by-step recipes with the exact calls and order are in \code{doc\_VulkanCanvas/recipes}.
 
 \section{Libraries it bundles, and why}
 \begin{itemize}[nosep]
 \item \code{src\_VulkanFontEngine} (git submodule, folder named exactly like the repository): required by \code{text/} and \code{ui/}. Its root \code{CMakeLists.txt} builds \code{font\_core}/\code{font\_gpu}. \code{cmake/VceFontEngine.cmake} picks \code{FONT\_ENGINE\_DIR} in this order: the bundled \code{./src\_VulkanFontEngine}, then the sibling \code{../src\_VulkanFontEngine}; override with \code{-DFONT\_ENGINE\_DIR=}. With \code{-DVCE\_WITH\_TEXT=OFF} (shapes only) the engine is never read.
-\item \code{src\_VkCompute} is NOT bundled: the canvas code never calls it. The only link is the optional device import described in the ADR 0011 (\code{vkc::import\_device}), exercised by \code{test\_VkCanvasLbLaw/tests/vkc\_interop} against the sibling \code{../src\_VkCompute}.
+\item \code{src\_VulkanCompute} is NOT bundled: the canvas code never calls it. The only link is the optional device import described in the ADR 0011 (\code{vkc::import\_device}), exercised by \code{test\_VulkanCanvas/tests/vkc\_interop} against the sibling \code{../src\_VulkanCompute}.
 \item \code{first\_party/img\_decode\_kit} is part of this repository (stb single-file headers, no other dependency).
 \end{itemize}
 
 \section{How another application embeds it}
 \begin{enumerate}[nosep]
-\item Add this repository as a submodule (folder \code{src\_VkCanvasLbLaw}) and initialise its submodule (\code{git submodule update --init}).
-\item \code{add\_subdirectory(src\_VkCanvasLbLaw vk\_canvas)} gives \code{vk\_canvas\_engine} (base+draw+gpu), \code{vk\_canvas\_text}, \code{vk\_canvas\_ui}. The headless capture runner is not here (it is in \code{test\_}). \code{add\_subdirectory(src\_VkCanvasLbLaw/app\_shell app\_shell)} gives \code{app\_shell}.
-\item Copy the glue of the target platform from \code{doc\_VkCanvasLbLaw/recipes} (or from \code{test\_VkCanvasLbLaw/glue}) into the platform repository and link it.
-\item Compile the shaders with \code{include(src\_VkCanvasLbLaw/cmake/VceShaders.cmake)} and \code{vce\_compile\_slang(...)}, as the root \code{CMakeLists.txt} does for the top-level build.
+\item Add this repository as a submodule (folder \code{src\_VulkanCanvas}) and initialise its submodule (\code{git submodule update --init}).
+\item \code{add\_subdirectory(src\_VulkanCanvas vk\_canvas)} gives \code{vk\_canvas\_engine} (base+draw+gpu), \code{vk\_canvas\_text}, \code{vk\_canvas\_ui}. The headless capture runner is not here (it is in \code{test\_}). \code{add\_subdirectory(src\_VulkanCanvas/app\_shell app\_shell)} gives \code{app\_shell}.
+\item Copy the glue of the target platform from \code{doc\_VulkanCanvas/recipes} (or from \code{test\_VulkanCanvas/glue}) into the platform repository and link it.
+\item Compile the shaders with \code{include(src\_VulkanCanvas/cmake/VceShaders.cmake)} and \code{vce\_compile\_slang(...)}, as the root \code{CMakeLists.txt} does for the top-level build.
 \item For the text-size floor call \code{app\_shell\_generate\_min\_text\_size(<fonts>)} from \code{app\_shell/cmake/AppShellMinTextSize.cmake}; it needs the sibling \code{test\_VulkanFontEngine} (or \code{-DFONT\_ENGINE\_TEST\_DIR=}), with its FreeType submodule initialised.
 \end{enumerate}
-Standalone: \code{cmake -S src\_VkCanvasLbLaw -B build -G Ninja} configures and builds the libraries and compiles the shaders when \code{slangc} is installed. Tests: \code{cmake -S test\_VkCanvasLbLaw -B build} then \code{ctest}.
+Standalone: \code{cmake -S src\_VulkanCanvas -B build -G Ninja} configures and builds the libraries and compiles the shaders when \code{slangc} is installed. Tests: \code{cmake -S test\_VulkanCanvas -B build} then \code{ctest}.
 
 \section{Decisions (2026-12-26)}
 \begin{itemize}[nosep]
