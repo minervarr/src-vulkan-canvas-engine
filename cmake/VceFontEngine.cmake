@@ -14,7 +14,7 @@
 #                     looked at, never configured and need not exist.
 #
 # One copy per checkout; vk_canvas never vendors a second one. The min-text-size generator that used to be
-# inside the engine now lives in test_VulkanFontEngine/tools/min_text_size (see app_shell/cmake/
+# inside the engine now lives in src_VulkanFontEngine/tools/min_text_size (see app_shell/cmake/
 # AppShellMinTextSize.cmake and the variable FONT_ENGINE_TEST_DIR).
 
 include_guard(GLOBAL)
