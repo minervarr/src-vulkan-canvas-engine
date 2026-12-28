@@ -61,20 +61,21 @@ function(vce_compile_slang_stage TARGET_NAME OUT_DIR SHADER_SRC_DIR STAGE)
     endif()
     set(_spv_outputs "")
     foreach(SHADER ${ARGN})
+        # coverage.slang is large. Sent through GLSL at -O2 it becomes SPIR-V that Qualcomm Adreno drivers refuse
+        # ("Failed to link shaders", seen on a Galaxy S23 Ultra: black screen). Slang's own SPIR-V writer at -O1
+        # is accepted, so Android uses that for this one shader.
+        if(ANDROID AND SHADER STREQUAL "coverage")
+            set(_vce_backend -profile spirv_1_3 -O1)
+        else()
+            set(_vce_backend -emit-spirv-via-glsl -profile glsl_450 -O2)
+        endif()
         add_custom_command(
             OUTPUT  ${OUT_DIR}/${SHADER}.spv
             COMMAND ${VCE_SLANGC} ${SHADER_SRC_DIR}/${SHADER}.slang
                               ${_vce_stage_args}
                               -o ${OUT_DIR}/${SHADER}.spv
                               -target spirv
-                              -emit-spirv-via-glsl
-                              -profile glsl_450
-                              # Slang's default is -O1. The shipped shaders were
-                              # therefore compiled at a lower level than the C++
-                              # they accompany; -O2 already drops the shape
-                              # fragment shader from 550 to 450 SPIR-V
-                              # instructions with no semantic change.
-                              -O2
+                              ${_vce_backend}
                               -I ${SHADER_SRC_DIR}
                               -I ${_vce_shared_include}
             DEPENDS ${SHADER_SRC_DIR}/${SHADER}.slang ${_slang_sources}
