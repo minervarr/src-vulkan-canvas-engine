@@ -324,6 +324,25 @@ public:
     virtual void showKeyboard(const std::string&, size_t) {}
     virtual void hideKeyboard() {}
 
+    // ── Desktop text input / input method state ──────────────────────────
+    //
+    // While a text field is active the application calls setTextInputState()
+    // with its authoritative contents, caret, selection anchor and caret
+    // rectangle (surface-local pixels). A desktop host that speaks an input
+    // method protocol (Wayland's text-input-v3 with Fcitx5/IBus, etc.) keeps
+    // the compositor's text-input state in sync with those values; the host
+    // reports IME edits back through AppView::onTextEditPortable().
+    //
+    // Defaulted to no-ops: Android owns its EditText buffer (showKeyboard /
+    // hideKeyboard above) and Win32 has no IME protocol here. Those hosts do
+    // not implement this seam, and nothing in the application has to branch on
+    // platform to call it.
+    virtual void setTextInputState(const std::string&, size_t, size_t,
+                                   const LayoutRect&, bool /*password*/) {}
+    // The focused field or screen went away: disable text input and drop any
+    // pending composition. Idempotent.
+    virtual void clearTextInputState() {}
+
     // Whether this host's pointer is a FINGER rather than a mouse.
     //
     // Asked because the two disagree about what a scroll delta means, and the

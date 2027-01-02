@@ -110,8 +110,10 @@ public:
     // a character index, because that is what a UTF-8 buffer can act on
     // without re-scanning.
     //
-    // Desktop backends never emit this: Win32 WM_CHAR and Wayland's xkb path
-    // both produce finished characters and keep using onCharPortable.
+    // Win32 WM_CHAR and Wayland's plain xkb path produce finished characters
+    // through onCharPortable. Android's EditText and Wayland text-input-v3
+    // (Fcitx5/IBus) use this whole-buffer path because composition rewrites
+    // the field and cannot be represented as a stream of inserted characters.
     virtual void onTextEditPortable(const std::string&, size_t) {}
     // A system-wide or focused-window hotkey the host registered on the app's
     // behalf. The IDs are the application's own vocabulary; the host only

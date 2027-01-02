@@ -59,8 +59,9 @@ struct CharEvent {
 // keeps ownership of composition state, which is the only place it can
 // correctly live: reconstructing it on our side would be writing an IME.
 //
-// Backends without an input method (Win32 WM_CHAR, Wayland xkb) never emit
-// this and keep using CharEvent.
+// Backends without a composing input method (Win32 WM_CHAR, Wayland xkb when
+// no text-input protocol is active) never emit this and keep using CharEvent.
+// Android's EditText and Wayland text-input-v3 emit whole-buffer snapshots.
 struct TextEditEvent {
   std::string text;         // UTF-8, the complete new contents of the field
   size_t cursorByte = 0;    // caret offset in bytes into `text`
