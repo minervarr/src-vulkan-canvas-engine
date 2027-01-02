@@ -167,6 +167,10 @@ public:
     // onDragEnd, which is deliberately silent below the host's slop.
     virtual void onLButtonUp(int, int) {}
     virtual void onLButtonDblClk(int, int) {}
+    // Desktop secondary (right) button: context menus. Hosts without one
+    // (touch platforms) simply never call these.
+    virtual void onRButtonDown(int, int) {}
+    virtual void onRButtonUp(int, int) {}
 
     // ── Raw multi-pointer touch ─────────────────────────────────────────────
     //

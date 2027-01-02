@@ -32,14 +32,17 @@
 //                         rather than ASCII-only shortcuts
 //
 
-// Edges track the primary button/finger only (button 0) — matching the
-// touch-first widgets; other buttons still move the pointer position.
+// Held/edge state tracks the primary button/finger (button 0) for the
+// touch-first widgets. The right button (button 1) has its own one-frame
+// edge, used by desktop context menus; middle/side buttons still only move
+// the pointer position.
 struct FrameInput : InputSink {
   float pointerX = 0.0f;
   float pointerY = 0.0f;
   bool pointerDown = false;
   bool pointerWentDown = false;
   bool pointerWentUp = false;
+  bool pointerRightWentDown = false;
   float wheelDelta = 0.0f;
   std::vector<int> keysWentDown;
   std::string typedChars;

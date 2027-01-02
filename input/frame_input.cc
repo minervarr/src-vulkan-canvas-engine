@@ -10,6 +10,7 @@ bool FrameInput::keyWentDown(int keyCode) const {
 void FrameInput::beginFrame() {
   pointerWentDown = false;
   pointerWentUp = false;
+  pointerRightWentDown = false;
   wheelDelta = 0.0f;
   keysWentDown.clear();
   typedChars.clear();
@@ -27,6 +28,8 @@ void FrameInput::onPointer(const PointerEvent& e) {
       if (e.button == 0) {
         pointerDown = true;
         pointerWentDown = true;
+      } else if (e.button == 1) {
+        pointerRightWentDown = true;
       }
       break;
     case PointerAction::Up:

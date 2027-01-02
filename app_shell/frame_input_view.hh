@@ -95,6 +95,14 @@ public:
     // it here instead would make the SECOND click of a double vanish, which
     // is a worse default than treating it as an ordinary press.
     void onLButtonDblClk(int x, int y) override { onLButtonDown(x, y); }
+    void onRButtonDown(int x, int y) override {
+        sawInput_ = true;
+        input_.onPointer({PointerAction::Down, (float)x, (float)y, 1});
+    }
+    void onRButtonUp(int x, int y) override {
+        sawInput_ = true;
+        input_.onPointer({PointerAction::Up, (float)x, (float)y, 1});
+    }
 
     // AppView carries wheel motion in Win32's WHEEL_DELTA units (120 per
     // detent, positive = away from the user); vk_canvas's InputSink convention
